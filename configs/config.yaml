@@ -1,0 +1,70 @@
+source:
+  engine: starrocks
+  table: lakehouse_tch.main_tch.ds_fact_master_bill_detail_txn
+  history_days: 365
+  paid_state: paid
+  in_store_source: In-Store
+  delivery_source: App+Web
+
+starrocks:
+  host: 192.168.221.200
+  port: 31234
+  user_env: mis_admin
+  password_env: 'zqtTjaZW19QRFID9'
+  connect_timeout_seconds: 30
+
+columns:
+  order_time: order_time
+  order_source: order_source
+  store_id: store_id
+  store_name: store_name
+  district: district
+  store_city: store_city
+  app_user_id: app_user_id
+  customer_membership: customer_membership
+  qty: qty
+  gross_sales: gross_sales
+  state: state
+  order_id: bill_id
+  bill_id_candidates:
+    - bill_id
+    - order_id
+    - master_bill_id
+
+forecast:
+  horizon_days: 30
+  frequency: H
+  targets:
+    - qty_sum
+    - gross_sales_sum
+    - order_count
+  group_columns:
+    - store_id
+    - store_name
+    - district
+    - store_city
+    - channel
+
+model:
+  random_state: 42
+  min_training_rows: 100
+  validation_days: 30
+  max_iter: 80
+  max_rows_per_cluster: 120000
+  rolling_windows:
+    - 3
+    - 6
+    - 24
+    - 168
+  lag_hours:
+    - 1
+    - 2
+    - 24
+    - 48
+    - 168
+
+self_improvement:
+  enabled: true
+  target_wape: 0.05
+  min_actual_sum: 100
+  max_adjustment: 0.2
